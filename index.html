@@ -203,7 +203,7 @@
             </div>
         </div>
 
-        <!-- 5. NOTAS DE TURNO (NUEVO) -->
+        <!-- 5. NOTAS DE TURNO -->
         <div class="inventory-card max-w-sm mx-auto p-4 rounded-xl mt-6 mb-10">
             <h2 class="text-xl font-semibold mb-2 text-gray-800 border-b pb-2 text-center">📝 Notas de Turno</h2>
             <p class="text-xs text-gray-500 mb-2 text-center">Anota existencias de cigarrillos, préstamos o entregas para el siguiente turno.</p>
@@ -273,7 +273,7 @@
 
         const PRODUCT_DATA = [
             { name: "Whiskey Botella", sale: 75000, cost: 55600 },
-            { name: "Whiskey 1/2", sale: 40000, cost: 28000 },
+            { name: "Whiskey 1/2", sale: 42000, cost: 29000 },
             { name: "Whiskey 1/4", sale: 55000, cost: 40000 },
             { name: "Smirnoff Botella", sale: 70000, cost: 44000 },
             { name: "Smirnoff 1/2", sale: 40000, cost: 23700 },
@@ -290,21 +290,21 @@
             { name: "Smirnoff Ice", sale: 10000, cost: 6500 },
             { name: "Cuates", sale: 6000, cost: 4200 },
             { name: "Corona", sale: 6000, cost: 3800 },
-            { name: "Coronita", sale: 4000, cost: 2950 },
-            { name: "Budwaiser", sale: 3500, cost: 2450 },
+            { name: "Coronita", sale: 4200, cost: 3050 },
+            { name: "Budwaiser", sale: 3700, cost: 2500 },
             { name: "Pony Malta", sale: 3500, cost: 2200 },
             { name: "Hit", sale: 3500, cost: 2300 },
             { name: "Sporade", sale: 3500, cost: 2300 },
             { name: "Electrolit", sale: 10000, cost: 8000 },
             { name: "Agua", sale: 2500, cost: 1200 },
             { name: "Cocacola", sale: 4000, cost: 2500 },
-            { name: "Club", sale: 4000, cost: 2900 },
-            { name: "Reds", sale: 4500, cost: 2900 },
-            { name: "Costeña Negra", sale: 3000, cost: 1550 },
-            { name: "Costeña Verde", sale: 3000, cost: 1950 },
-            { name: "Light", sale: 3700, cost: 2300 },
-            { name: "Aguila", sale: 3500, cost: 2250 },
-            { name: "Poker", sale: 3500, cost: 2250 },
+            { name: "Club", sale: 4200, cost: 3000 },
+            { name: "Reds", sale: 4500, cost: 3000 },
+            { name: "Costeña Negra", sale: 3200, cost: 1550 },
+            { name: "Costeña Verde", sale: 3200, cost: 1950 },
+            { name: "Light", sale: 3700, cost: 2400 },
+            { name: "Aguila", sale: 3700, cost: 2350 },
+            { name: "Poker", sale: 3700, cost: 2350 },
             { name: "Doritos", sale: 3500, cost: 1800 },
             { name: "Papas", sale: 3500, cost: 2200 },
             { name: "Detodtito", sale: 3700, cost: 2400 },
@@ -382,7 +382,7 @@
                     if(document.activeElement !== els.cashIn.efectivo) els.cashIn.efectivo.value = d.efectivo || 0;
                     if(document.activeElement !== els.cashIn.nequi) els.cashIn.nequi.value = d.nequi || 0;
                     if(document.activeElement !== els.cashIn.daviplata) els.cashIn.daviplata.value = d.daviplata || 0;
-                    if(document.activeElement !== els.notes.area) els.notes.area.value = d.notes || ''; // Cargar notas
+                    if(document.activeElement !== els.notes.area) els.notes.area.value = d.notes || '';
                     calcBalance(); els.syncStatus.textContent = '✅ Sincronizado'; els.syncStatus.className = 'text-center text-xs text-green-500 mb-3';
                 } else { setDoc(doc(db, COL_CASH, DOC_CASH), {efectivo:0, nequi:0, daviplata:0, deudas:0, notes:""}); }
             });
@@ -402,7 +402,6 @@
             openData.forEach((i, idx) => {
                 if(SERVICE_ITEMS.includes(i.itemName)) return;
                 
-                // VALIDACIÓN: Si está en cerrados, se oculta el botón "Cerrar" para no duplicar.
                 let actionButtons = `<button class="text-red-500 hover:text-red-700 mr-2" onclick="delItem('${i.id}')">🗑️</button>`;
                 if (isItemClosed(i.itemName)) {
                     actionButtons += `<span class="text-xs text-red-500 font-bold ml-2">⚠ Borrar reporte previo</span>`;
@@ -445,7 +444,6 @@
         const saveCash = () => { els.syncStatus.textContent = '🔄 Guardando...'; setDoc(doc(db, COL_CASH, DOC_CASH), { efectivo: parseInt(els.cashIn.efectivo.value)||0, nequi: parseInt(els.cashIn.nequi.value)||0, daviplata: parseInt(els.cashIn.daviplata.value)||0 }, {merge:true}).then(() => els.syncStatus.textContent = '✅ Guardado'); };
         [els.cashIn.efectivo, els.cashIn.nequi, els.cashIn.daviplata].forEach(i => i.addEventListener('input', () => { calcBalance(); clearTimeout(saveTimer); saveTimer = setTimeout(saveCash, 1000); }));
         
-        // Guardar Notas
         let notesTimer;
         els.notes.area.addEventListener('input', () => {
             clearTimeout(notesTimer); els.notes.sync.textContent = '🔄 Guardando...';
@@ -472,7 +470,6 @@
             const price = parseInt(els.saleIn.value), cost = parseInt(els.costIn.value);
             if(!name || qty <= 0) return;
 
-            // RESTRICCIÓN PARA NO DUPLICAR
             if (isItemClosed(name)) {
                 alert(`⚠️ El producto "${name}" ya está cerrado en el reporte de hoy.\n\nSi necesitas agregar más, borra primero el reporte cerrado para reabrir el inventario.`);
                 return;
@@ -526,7 +523,6 @@
 
             let c = 0;
             for (const [name, qty] of Object.entries(leftovers)) {
-                // RESTRICCIÓN PARA CARGA DE SOBRANTES
                 const p = PRODUCT_DATA.find(x => x.name === name); const price = p ? p.sale : 0, cost = p ? p.cost : 0, profit = price - cost;
                 const snap = await getDocs(query(collection(db, COL_INVENTORY), where("itemName","==",name), where("status","==","OPEN")));
                 if(!snap.empty) { await updateDoc(snap.docs[0].ref, { received: parseInt(snap.docs[0].data().received) + qty, dateOpened: new Date() }); }
@@ -556,7 +552,6 @@
             logs.forEach(l => {
                 const time = l.timestamp.toDate();
                 const lastGroup = groupedLogs[groupedLogs.length - 1];
-                // Agrupar si es la misma acción y ocurrió con menos de 30 minutos de diferencia (1.800.000 ms)
                 if (lastGroup && lastGroup.action === l.action && Math.abs(lastGroup.time - time) < 1800000) {
                     lastGroup.details.push(l.details);
                     lastGroup.time = time; 
@@ -607,14 +602,12 @@
                 }
             });
 
-            // FILA DE TOTALES GENERALES
             rows.push([]);
             rows.push(["TOTALES GENERALES", "", "", sumUso, "", sumVenta, sumCosto, sumGanancia]);
             rows.push([]);
 
             rows.push(["EFECTIVO", els.cashIn.efectivo.value]); rows.push(["NEQUI", els.cashIn.nequi.value]); rows.push(["DAVIPLATA", els.cashIn.daviplata.value]); rows.push(["DEUDAS", els.cashIn.deudas.getAttribute('data-val')||0]); rows.push(["GASTOS", els.cashIn.gastos.getAttribute('data-val')||0]); rows.push(["TOTAL RINDES", els.val.total.textContent]); rows.push(["BALANCE FINAL", els.val.balance.textContent]);
             
-            // AGREGAR NOTAS DE TURNO AL FINAL DEL EXCEL
             rows.push([]);
             rows.push(["NOTAS DE TURNO", els.notes.area.value]);
 
