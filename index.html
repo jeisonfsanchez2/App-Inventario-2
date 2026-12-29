@@ -45,6 +45,10 @@
     <div id="app" class="min-h-screen p-2 sm:p-4 md:p-8">
         <!-- HEADER -->
         <header class="text-center mb-8 relative">
+            <!-- ENGRANE CONFIGURACIÓN -->
+            <div class="absolute top-0 left-0 mt-2 ml-2">
+                <button id="open-admin-btn" class="bg-gray-800 text-white text-xs py-2 px-3 rounded shadow hover:bg-gray-700 flex items-center gap-2" title="Configuración de Productos">⚙️ <span class="hidden sm:inline">Config</span></button>
+            </div>
             <div class="absolute top-0 right-0 mt-2 mr-2">
                 <button id="open-history-btn" class="bg-gray-800 text-white text-xs py-2 px-3 rounded shadow hover:bg-gray-700 flex items-center gap-2">📜 <span class="hidden sm:inline">Historial</span></button>
             </div>
@@ -154,6 +158,12 @@
                     <button id="export-btn" class="btn-export text-white text-xs font-bold py-2 px-3 rounded">Descargar Excel</button>
                 </div>
             </div>
+
+            <!-- BUSCADOR REPORTE DE CIERRE (NUEVO) -->
+            <div class="mb-3 flex items-center gap-2">
+                <input type="text" id="closed-search-input" placeholder="Buscar producto..." class="w-full sm:w-64 p-2 border rounded text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <span id="closed-search-count" class="text-xs text-gray-500 font-bold whitespace-nowrap hidden"></span>
+            </div>
             
             <div class="overflow-x-auto max-h-96">
                 <table class="min-w-full divide-y divide-gray-200 table-sticky-header">
@@ -253,6 +263,72 @@
         </div>
     </div>
 
+    <!-- MODAL CONFIGURACIÓN DE PRODUCTOS -->
+    <div id="admin-modal" class="modal fixed inset-0 z-50 flex items-center justify-center p-2 opacity-0 pointer-events-none">
+        <div id="admin-modal-box" class="modal-content bg-white p-4 rounded-lg shadow-xl w-full max-w-sm max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center border-b pb-2 mb-3">
+                <h3 class="font-bold text-gray-800">⚙️ Configuración de Productos</h3>
+                <button id="close-admin-modal" class="text-2xl leading-none">&times;</button>
+            </div>
+
+            <!-- PANTALLA DE CONTRASEÑA -->
+            <div id="admin-auth-view">
+                <p class="text-xs text-gray-500 mb-3">Ingresa la contraseña de administrador para modificar costos, precios, agregar o eliminar productos.</p>
+                <form id="admin-password-form" class="space-y-3">
+                    <input type="password" id="admin-password-input" inputmode="numeric" placeholder="Contraseña" required class="w-full p-2 border rounded text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-gray-700">
+                    <div id="admin-auth-error" class="text-center text-xs text-red-600 font-bold hidden">Contraseña incorrecta</div>
+                    <button type="submit" class="w-full bg-gray-800 text-white py-2 rounded font-bold text-sm hover:bg-gray-700">Ingresar</button>
+                </form>
+            </div>
+
+            <!-- PANEL DE ADMINISTRACIÓN -->
+            <div id="admin-panel-view" class="hidden flex-col flex-grow min-h-0">
+                <p class="text-[11px] text-gray-500 mb-2">Los cambios se guardan en la nube y aplican a nuevos registros (no alteran turnos ya cerrados).</p>
+                <div id="admin-status-msg" class="text-center text-xs mb-2 font-bold hidden"></div>
+
+                <!-- AGREGAR PRODUCTO -->
+                <form id="admin-add-form" class="bg-blue-50 border border-blue-200 rounded p-3 mb-3">
+                    <h4 class="text-xs font-bold text-blue-800 mb-2">➕ Agregar Nuevo Producto</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <input type="text" id="admin-new-name" placeholder="Nombre del producto" required class="col-span-2 sm:col-span-2 p-2 border rounded text-xs bg-white">
+                        <input type="number" id="admin-new-cost" placeholder="Costo" min="0" required class="p-2 border rounded text-xs bg-white">
+                        <input type="number" id="admin-new-sale" placeholder="Venta" min="0" required class="p-2 border rounded text-xs bg-white">
+                        <select id="admin-new-type" class="p-2 border rounded text-xs bg-white col-span-2 sm:col-span-1">
+                            <option value="inventory">Inventario</option>
+                            <option value="service">Rápido/Shot</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end mt-2">
+                        <button type="submit" class="btn-secondary text-white px-3 py-1 rounded text-xs font-bold">Agregar Producto</button>
+                    </div>
+                </form>
+
+                <!-- BUSCADOR -->
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <input type="text" id="admin-search-input" placeholder="Buscar producto..." class="flex-grow p-2 border rounded text-xs">
+                    <span id="admin-count" class="text-xs text-gray-500 font-bold whitespace-nowrap">0 productos</span>
+                </div>
+
+                <!-- LISTA DE PRODUCTOS -->
+                <div class="flex-grow overflow-auto border rounded">
+                    <table class="min-w-full divide-y divide-gray-200 table-sticky-header">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-2 py-2 text-left text-[11px] font-bold text-gray-500">#</th>
+                                <th class="px-2 py-2 text-left text-[11px] font-bold text-gray-500">Producto</th>
+                                <th class="px-2 py-2 text-right text-[11px] font-bold text-gray-500">Costo</th>
+                                <th class="px-2 py-2 text-right text-[11px] font-bold text-gray-500">Venta</th>
+                                <th class="px-2 py-2 text-right text-[11px] font-bold text-gray-500">Ganancia</th>
+                                <th class="px-2 py-2 text-center text-[11px] font-bold text-gray-500">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-products-list" class="bg-white divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- SCRIPT -->
     <script type="module">
         if (window.location.protocol === 'file:') document.getElementById('local-warning').style.display = 'block';
@@ -271,66 +347,62 @@
             measurementId: "G-FFB84CDHHR"
         };
 
-        const PRODUCT_DATA = [
-            { name: "Whiskey Botella", sale: 75000, cost: 55600 },
-            { name: "Whiskey 1/2", sale: 42000, cost: 29000 },
-            { name: "Whiskey 1/4", sale: 55000, cost: 40000 },
-            { name: "Smirnoff Botella", sale: 70000, cost: 44000 },
-            { name: "Smirnoff 1/2", sale: 40000, cost: 23700 },
-            { name: "Ron 1/2", sale: 42000, cost: 27400 },
-            { name: "Nectar Botella", sale: 62000, cost: 41600 },
-            { name: "Nectar 1/2", sale: 34000, cost: 22000 },
-            { name: "Antioqueño Azul", sale: 40000, cost: 27400 },
-            { name: "Antioqueño Verde", sale: 38000, cost: 23200 },
-            { name: "Amarillo Botella", sale: 75000, cost: 48100 },
-            { name: "Amarillo 1/2", sale: 45000, cost: 25400 },
-            { name: "Tequila", sale: 75000, cost: 56000 },
-            { name: "Bacardi", sale: 75000, cost: 48000 },
-            { name: "Like", sale: 6000, cost: 4200 },
-            { name: "Smirnoff Ice", sale: 10000, cost: 6500 },
-            { name: "Cuates", sale: 6000, cost: 4200 },
-            { name: "Corona", sale: 6000, cost: 3800 },
-            { name: "Coronita", sale: 4200, cost: 3050 },
-            { name: "Budwaiser", sale: 3700, cost: 2500 },
-            { name: "Pony Malta", sale: 3500, cost: 2200 },
-            { name: "Hit", sale: 3500, cost: 2300 },
-            { name: "Sporade", sale: 3500, cost: 2300 },
-            { name: "Electrolit", sale: 10000, cost: 8000 },
-            { name: "Agua", sale: 2500, cost: 1200 },
-            { name: "Cocacola", sale: 4000, cost: 2500 },
-            { name: "Club", sale: 4200, cost: 3000 },
-            { name: "Reds", sale: 4500, cost: 3000 },
-            { name: "Costeña Negra", sale: 3200, cost: 1550 },
-            { name: "Costeña Verde", sale: 3200, cost: 1950 },
-            { name: "Light", sale: 3700, cost: 2400 },
-            { name: "Aguila", sale: 3700, cost: 2350 },
-            { name: "Poker", sale: 3700, cost: 2350 },
-            { name: "Doritos", sale: 3500, cost: 1800 },
-            { name: "Papas", sale: 3500, cost: 2200 },
-            { name: "Detodtito", sale: 3700, cost: 2400 },
-            { name: "Todorico", sale: 3700, cost: 1725 },
-            { name: "Latas", sale: 4000, cost: 2750 },
-            { name: "Bonfiest", sale: 6000, cost: 4500 },
-            { name: "Cervezas Devueltas", sale: 1000, cost: 0 },
-            { name: "Shot Aguardiente", sale: 3700, cost: 2200 },
-            { name: "Shot Whisky", sale: 4500, cost: 3000 },
-            { name: "Shot Tequila", sale: 7500, cost: 5000 },
-            { name: "Shot de Ron", sale: 4500, cost: 3000 }
+        const DEFAULT_PRODUCT_DATA = [
+            { name: "Whiskey Botella", sale: 75000, cost: 55600, isService: false, inExport: true },
+            { name: "Whiskey 1/2", sale: 42000, cost: 29000, isService: false, inExport: true },
+            { name: "Whiskey 1/4", sale: 55000, cost: 40000, isService: false, inExport: true },
+            { name: "Smirnoff Botella", sale: 70000, cost: 44000, isService: false, inExport: true },
+            { name: "Smirnoff 1/2", sale: 40000, cost: 23700, isService: false, inExport: true },
+            { name: "Ron 1/2", sale: 42000, cost: 27400, isService: false, inExport: true },
+            { name: "Nectar Botella", sale: 62000, cost: 41600, isService: false, inExport: true },
+            { name: "Nectar 1/2", sale: 34000, cost: 22000, isService: false, inExport: true },
+            { name: "Antioqueño Azul", sale: 40000, cost: 27400, isService: false, inExport: true },
+            { name: "Antioqueño Verde", sale: 38000, cost: 23200, isService: false, inExport: true },
+            { name: "Amarillo Botella", sale: 75000, cost: 48100, isService: false, inExport: true },
+            { name: "Amarillo 1/2", sale: 45000, cost: 25400, isService: false, inExport: true },
+            { name: "Tequila", sale: 75000, cost: 56000, isService: false, inExport: true },
+            { name: "Bacardi", sale: 75000, cost: 48000, isService: false, inExport: true },
+            { name: "Like", sale: 6000, cost: 4200, isService: false, inExport: true },
+            { name: "Smirnoff Ice", sale: 10000, cost: 6500, isService: false, inExport: true },
+            { name: "Cuates", sale: 6000, cost: 4200, isService: false, inExport: true },
+            { name: "Corona", sale: 6000, cost: 3800, isService: false, inExport: true },
+            { name: "Coronita", sale: 4200, cost: 3050, isService: false, inExport: true },
+            { name: "Budwaiser", sale: 3700, cost: 2500, isService: false, inExport: true },
+            { name: "Pony Malta", sale: 3500, cost: 2200, isService: false, inExport: true },
+            { name: "Hit", sale: 3500, cost: 2300, isService: false, inExport: true },
+            { name: "Sporade", sale: 3500, cost: 2300, isService: false, inExport: true },
+            { name: "Electrolit", sale: 10000, cost: 8000, isService: false, inExport: true },
+            { name: "Agua", sale: 2500, cost: 1200, isService: false, inExport: true },
+            { name: "Cocacola", sale: 4000, cost: 2500, isService: false, inExport: true },
+            { name: "Club", sale: 4200, cost: 3000, isService: false, inExport: true },
+            { name: "Reds", sale: 4500, cost: 3000, isService: false, inExport: true },
+            { name: "Costeña Negra", sale: 3200, cost: 1550, isService: false, inExport: true },
+            { name: "Costeña Verde", sale: 3200, cost: 1950, isService: false, inExport: true },
+            { name: "Light", sale: 3700, cost: 2400, isService: false, inExport: true },
+            { name: "Aguila", sale: 3700, cost: 2350, isService: false, inExport: true },
+            { name: "Poker", sale: 3700, cost: 2350, isService: false, inExport: true },
+            { name: "Doritos", sale: 3500, cost: 1800, isService: false, inExport: true },
+            { name: "Papas", sale: 3500, cost: 2200, isService: false, inExport: true },
+            { name: "Detodtito", sale: 3700, cost: 2400, isService: false, inExport: true },
+            { name: "Todorico", sale: 3700, cost: 1725, isService: false, inExport: true },
+            { name: "Latas", sale: 4000, cost: 2750, isService: false, inExport: true },
+            { name: "Bonfiest", sale: 6000, cost: 4500, isService: true, inExport: true },
+            { name: "Cervezas Devueltas", sale: 1000, cost: 0, isService: true, inExport: false },
+            { name: "Shot Aguardiente", sale: 3700, cost: 2200, isService: true, inExport: false },
+            { name: "Shot Whisky", sale: 4500, cost: 3000, isService: true, inExport: false },
+            { name: "Shot Tequila", sale: 7500, cost: 5000, isService: true, inExport: false },
+            { name: "Shot de Ron", sale: 4500, cost: 3000, isService: true, inExport: false }
         ];
 
-        const EXPORT_ORDER = [
-            "Whiskey Botella", "Whiskey 1/2", "Whiskey 1/4", "Smirnoff Botella", 
-            "Smirnoff 1/2", "Ron 1/2", "Nectar Botella", "Nectar 1/2", 
-            "Antioqueño Azul", "Antioqueño Verde", "Amarillo Botella", 
-            "Amarillo 1/2", "Tequila", "Bacardi", "Like", "Smirnoff Ice", "Cuates", 
-            "Corona", "Coronita", "Budwaiser", "Pony Malta", "Hit", 
-            "Sporade", "Electrolit", "Agua", "Cocacola", "Club", "Reds", 
-            "Costeña Negra", "Costeña Verde", "Light", "Aguila", "Poker", 
-            "Doritos", "Papas", "Detodtito", "Todorico", "Latas", "Bonfiest"
-        ];
+        const ADMIN_PIN = '8921';
+        const cloneProducts = (list) => list.map(p => ({ ...p }));
+
+        let PRODUCT_DATA = cloneProducts(DEFAULT_PRODUCT_DATA);
+        let SERVICE_ITEMS = PRODUCT_DATA.filter(p => p.isService).map(p => p.name);
+        let EXPORT_ORDER = PRODUCT_DATA.filter(p => p.inExport).map(p => p.name);
+        let adminUnlocked = false;
 
         const APP_ID_FIXED = 'sanchez-bar-live';
-        const SERVICE_ITEMS = ["Cervezas Devueltas", "Shot Aguardiente", "Shot Whisky", "Shot Tequila", "Shot de Ron", "Bonfiest"];
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -347,22 +419,127 @@
         const COL_CASH = `cash_${APP_ID_FIXED}`;
         const COL_DEBTORS = `debtors_${APP_ID_FIXED}`;
         const COL_EXPENSES = `expenses_${APP_ID_FIXED}`;
+        const COL_CONFIG = `config_${APP_ID_FIXED}`;
         const DOC_CASH = 'status';
+        const DOC_PRODUCTS = 'products';
 
         const els = {
-            deliveryForm: document.getElementById('delivery-form'), itemSelect: document.getElementById('delivery-item-name'), saleIn: document.getElementById('sale-price'), costIn: document.getElementById('unit-cost'), openList: document.getElementById('open-inventory-list'), closedList: document.getElementById('closed-inventory-list'), outStockList: document.getElementById('out-of-stock-list'), outStockCont: document.getElementById('out-of-stock-container'), quickForm: document.getElementById('quick-entry-form'), quickType: document.getElementById('quick-entry-type'), quickCount: document.getElementById('quick-entry-count'), quickMsg: document.getElementById('quick-entry-message'), 
+            deliveryForm: document.getElementById('delivery-form'), itemSelect: document.getElementById('delivery-item-name'), saleIn: document.getElementById('sale-price'), costIn: document.getElementById('unit-cost'), openList: document.getElementById('open-inventory-list'), closedList: document.getElementById('closed-inventory-list'), closedSearch: document.getElementById('closed-search-input'), closedSearchCount: document.getElementById('closed-search-count'), outStockList: document.getElementById('out-of-stock-list'), outStockCont: document.getElementById('out-of-stock-container'), quickForm: document.getElementById('quick-entry-form'), quickType: document.getElementById('quick-entry-type'), quickCount: document.getElementById('quick-entry-count'), quickMsg: document.getElementById('quick-entry-message'), 
             cashIn: { efectivo: document.getElementById('cash-efectivo'), nequi: document.getElementById('cash-nequi'), daviplata: document.getElementById('cash-daviplata'), deudas: document.getElementById('cash-deudas'), gastos: document.getElementById('cash-gastos') }, 
             notes: { area: document.getElementById('shift-notes'), sync: document.getElementById('notes-sync-status') }, 
-            syncStatus: document.getElementById('sync-status'), val: { expected: document.getElementById('gross-sales-expected'), profit: document.getElementById('sales-expected'), total: document.getElementById('cash-total'), balance: document.getElementById('cash-balance') }, modal: { self: document.getElementById('close-modal'), mForm: document.getElementById('close-form'), mId: document.getElementById('modal-doc-id'), mRem: document.getElementById('units-remaining-input'), mName: document.getElementById('modal-item-name'), mRecv: document.getElementById('modal-received-count'), mCancel: document.getElementById('cancel-close'), msg: document.getElementById('close-modal-message') }, hist: { modal: document.getElementById('history-modal'), list: document.getElementById('history-list'), btn: document.getElementById('open-history-btn'), close: document.getElementById('close-history-modal'), clear: document.getElementById('clear-history-btn') }, btns: { resetOpen: document.getElementById('reset-open-stock-btn'), resetClosed: document.getElementById('reset-closed-history-btn'), export: document.getElementById('export-btn'), reloadLeftovers: document.getElementById('reload-leftovers-btn'), closePending: document.getElementById('close-all-pending-btn') }, imp: { btn: document.getElementById('import-csv-btn'), input: document.getElementById('csv-file-input'), msg: document.getElementById('import-message') }, delMsg: document.getElementById('delivery-form-message'), debt: { btn: document.getElementById('manage-debtors-btn'), modal: document.getElementById('debtors-modal'), close: document.getElementById('close-debtors-modal'), form: document.getElementById('debtor-form'), name: document.getElementById('debtor-name'), amt: document.getElementById('debtor-amount'), list: document.getElementById('debtors-list'), totalModal: document.getElementById('debtors-total-modal') }, expense: { btn: document.getElementById('manage-expenses-btn'), modal: document.getElementById('expenses-modal'), close: document.getElementById('close-expenses-modal'), form: document.getElementById('expense-form'), concept: document.getElementById('expense-concept'), amt: document.getElementById('expense-amount'), list: document.getElementById('expenses-list'), totalModal: document.getElementById('expenses-total-modal') }
+            syncStatus: document.getElementById('sync-status'), val: { expected: document.getElementById('gross-sales-expected'), profit: document.getElementById('sales-expected'), total: document.getElementById('cash-total'), balance: document.getElementById('cash-balance') }, modal: { self: document.getElementById('close-modal'), mForm: document.getElementById('close-form'), mId: document.getElementById('modal-doc-id'), mRem: document.getElementById('units-remaining-input'), mName: document.getElementById('modal-item-name'), mRecv: document.getElementById('modal-received-count'), mCancel: document.getElementById('cancel-close'), msg: document.getElementById('close-modal-message') }, hist: { modal: document.getElementById('history-modal'), list: document.getElementById('history-list'), btn: document.getElementById('open-history-btn'), close: document.getElementById('close-history-modal'), clear: document.getElementById('clear-history-btn') }, btns: { resetOpen: document.getElementById('reset-open-stock-btn'), resetClosed: document.getElementById('reset-closed-history-btn'), export: document.getElementById('export-btn'), reloadLeftovers: document.getElementById('reload-leftovers-btn'), closePending: document.getElementById('close-all-pending-btn') }, imp: { btn: document.getElementById('import-csv-btn'), input: document.getElementById('csv-file-input'), msg: document.getElementById('import-message') }, delMsg: document.getElementById('delivery-form-message'), debt: { btn: document.getElementById('manage-debtors-btn'), modal: document.getElementById('debtors-modal'), close: document.getElementById('close-debtors-modal'), form: document.getElementById('debtor-form'), name: document.getElementById('debtor-name'), amt: document.getElementById('debtor-amount'), list: document.getElementById('debtors-list'), totalModal: document.getElementById('debtors-total-modal') }, expense: { btn: document.getElementById('manage-expenses-btn'), modal: document.getElementById('expenses-modal'), close: document.getElementById('close-expenses-modal'), form: document.getElementById('expense-form'), concept: document.getElementById('expense-concept'), amt: document.getElementById('expense-amount'), list: document.getElementById('expenses-list'), totalModal: document.getElementById('expenses-total-modal') },
+            admin: {
+                btn: document.getElementById('open-admin-btn'),
+                modal: document.getElementById('admin-modal'),
+                box: document.getElementById('admin-modal-box'),
+                close: document.getElementById('close-admin-modal'),
+                authView: document.getElementById('admin-auth-view'),
+                passForm: document.getElementById('admin-password-form'),
+                passIn: document.getElementById('admin-password-input'),
+                authErr: document.getElementById('admin-auth-error'),
+                panelView: document.getElementById('admin-panel-view'),
+                statusMsg: document.getElementById('admin-status-msg'),
+                addForm: document.getElementById('admin-add-form'),
+                newName: document.getElementById('admin-new-name'),
+                newCost: document.getElementById('admin-new-cost'),
+                newSale: document.getElementById('admin-new-sale'),
+                newType: document.getElementById('admin-new-type'),
+                search: document.getElementById('admin-search-input'),
+                count: document.getElementById('admin-count'),
+                list: document.getElementById('admin-products-list')
+            }
         };
 
         const fmtMoney = (n) => (parseFloat(n)||0).toLocaleString('es-CO', {style:'currency', currency:'COP', minimumFractionDigits:0});
         const fmtDate = (d) => d ? new Date(d).toLocaleString('es-CO', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
         const showMsg = (el, txt, color) => { el.textContent = txt; el.className = `text-center text-xs mt-1 ${color}`; el.classList.remove('hidden'); setTimeout(()=>el.classList.add('hidden'), 4000); };
+        const escapeHtml = (str) => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        const normalizeText = (str) => String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+        function refreshProductSelects() {
+            const prevDelivery = els.itemSelect.value;
+            els.itemSelect.innerHTML = '<option value="" disabled selected>Seleccionar...</option>';
+            PRODUCT_DATA.forEach(p => {
+                if (!SERVICE_ITEMS.includes(p.name)) {
+                    const opt = document.createElement('option');
+                    opt.value = p.name;
+                    opt.textContent = p.name;
+                    els.itemSelect.appendChild(opt);
+                }
+            });
+            if (prevDelivery && PRODUCT_DATA.some(p => p.name === prevDelivery && !SERVICE_ITEMS.includes(p.name))) {
+                els.itemSelect.value = prevDelivery;
+                const p = PRODUCT_DATA.find(x => x.name === prevDelivery);
+                els.saleIn.value = p.sale;
+                els.costIn.value = p.cost;
+            } else if (prevDelivery) {
+                els.saleIn.value = '';
+                els.costIn.value = '';
+            }
+
+            const prevQuick = els.quickType.value;
+            els.quickType.innerHTML = '<option value="" disabled selected>Seleccione ítem...</option>';
+            PRODUCT_DATA.forEach(p => {
+                if (p.isService) {
+                    const opt = document.createElement('option');
+                    opt.value = p.name;
+                    opt.dataset.price = p.sale;
+                    opt.textContent = `${p.name} (${fmtMoney(p.sale)})`;
+                    els.quickType.appendChild(opt);
+                }
+            });
+            if (prevQuick && PRODUCT_DATA.some(p => p.name === prevQuick && p.isService)) {
+                els.quickType.value = prevQuick;
+            }
+        }
+
+        function applyProductCatalog(items) {
+            PRODUCT_DATA = items.map(p => ({
+                name: String(p.name),
+                cost: parseInt(p.cost, 10) || 0,
+                sale: parseInt(p.sale, 10) || 0,
+                isService: Boolean(p.isService),
+                inExport: p.inExport !== undefined ? Boolean(p.inExport) : !Boolean(p.isService)
+            }));
+            SERVICE_ITEMS = PRODUCT_DATA.filter(p => p.isService).map(p => p.name);
+            EXPORT_ORDER = PRODUCT_DATA.filter(p => p.inExport).map(p => p.name);
+            refreshProductSelects();
+            renderTables();
+            checkStock();
+            if (adminUnlocked) renderAdminProducts();
+        }
+
+        async function saveCatalogToFirestore(nextItems) {
+            try {
+                await setDoc(doc(db, COL_CONFIG, DOC_PRODUCTS), {
+                    items: nextItems,
+                    updatedAt: new Date()
+                });
+                return true;
+            } catch (err) {
+                console.error("Error guardando catálogo:", err);
+                showMsg(els.admin.statusMsg, `Error al guardar en la nube: ${err.message}`, 'text-red-600 font-bold');
+                return false;
+            }
+        }
 
         function initListeners() {
-            els.itemSelect.innerHTML = '<option value="" disabled selected>Seleccionar...</option>';
-            PRODUCT_DATA.forEach(p => { if(!SERVICE_ITEMS.includes(p.name)) { const opt = document.createElement('option'); opt.value = p.name; opt.textContent = p.name; els.itemSelect.appendChild(opt); } });
+            refreshProductSelects();
+
+            // CATÁLOGO DE PRODUCTOS EN LA NUBE
+            onSnapshot(doc(db, COL_CONFIG, DOC_PRODUCTS), (snap) => {
+                if (snap.exists() && Array.isArray(snap.data().items)) {
+                    applyProductCatalog(snap.data().items);
+                } else {
+                    const initialItems = cloneProducts(DEFAULT_PRODUCT_DATA);
+                    applyProductCatalog(initialItems);
+                    setDoc(doc(db, COL_CONFIG, DOC_PRODUCTS), { items: initialItems, updatedAt: new Date() }).catch(err => {
+                        console.error("Error inicializando catálogo:", err);
+                    });
+                }
+            }, (err) => {
+                console.error("Error leyendo catálogo:", err);
+            });
 
             onSnapshot(query(collection(db, COL_INVENTORY)), (snap) => {
                 openData = []; closedData = [];
@@ -412,14 +589,29 @@
                 els.openList.innerHTML += `<tr class="hover:bg-blue-50 border-b"><td class="px-3 py-2 text-xs text-gray-400">${idx+1}</td><td class="px-3 py-2 text-sm font-medium">${i.itemName}</td><td class="px-3 py-2 text-sm font-bold text-gray-700">${i.received}</td><td class="px-3 py-2 text-xs text-gray-500">${fmtDate(i.dateOpened)}</td><td class="px-3 py-2 text-right">${actionButtons}</td></tr>`;
             });
 
+            const closedTerm = normalizeText(els.closedSearch.value.trim());
+            const filteredClosed = closedData
+                .map((i, idx) => ({ i, idx }))
+                .filter(({ i }) => !closedTerm || normalizeText(i.itemName).includes(closedTerm));
+
+            if (closedTerm) {
+                els.closedSearchCount.textContent = `${filteredClosed.length} de ${closedData.length}`;
+                els.closedSearchCount.classList.remove('hidden');
+            } else {
+                els.closedSearchCount.classList.add('hidden');
+            }
+
             els.closedList.innerHTML = '';
             if(!closedData.length) els.closedList.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-xs text-gray-400">Sin registros</td></tr>';
-            closedData.forEach((i, idx) => {
+            else if(!filteredClosed.length) els.closedList.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-xs text-gray-400">Sin coincidencias</td></tr>';
+            filteredClosed.forEach(({ i, idx }) => {
                 let c = SERVICE_ITEMS.includes(i.itemName) ? 'text-purple-600 font-bold' : (i.usage > 0 ? 'text-green-600 font-bold' : 'text-gray-800');
                 const rBtn = SERVICE_ITEMS.includes(i.itemName) ? '' : `<button class="text-blue-500 hover:text-blue-700 mr-2 text-lg" onclick="restoreItem('${i.id}')" title="Reabrir">🔄</button>`;
                 els.closedList.innerHTML += `<tr class="hover:bg-gray-50 border-b"><td class="px-2 py-2 text-xs text-gray-400">${idx+1}</td><td class="px-2 py-2 text-xs font-medium">${i.itemName}</td><td class="px-2 py-2 text-xs text-center text-gray-500">${i.received}</td><td class="px-2 py-2 text-xs text-center text-gray-500">${i.remaining}</td><td class="px-2 py-2 text-xs text-center ${c}">${i.usage}</td><td class="px-2 py-2 text-xs text-right text-gray-500">${fmtMoney(i.salePrice)}</td><td class="px-2 py-2 text-xs text-right text-blue-600 font-bold">${fmtMoney(i.grossProfit)}</td><td class="px-2 py-2 text-right">${rBtn}<button class="text-red-500 hover:text-red-700 text-lg" onclick="delItem('${i.id}')" title="Borrar">🗑️</button></td></tr>`;
             });
         }
+
+        els.closedSearch.addEventListener('input', renderTables);
 
         function checkStock() {
             const has = new Set();
@@ -453,6 +645,187 @@
         });
 
         const logAction = (act, det) => addDoc(collection(db, COL_LOGS), { action: act, details: det, timestamp: new Date(), user: userId });
+
+        // --- MÓDULO DE CONFIGURACIÓN DE PRODUCTOS ---
+        function renderAdminProducts() {
+            const term = els.admin.search.value.trim().toLowerCase();
+            const filtered = PRODUCT_DATA
+                .map((p, idx) => ({ p, idx }))
+                .filter(({ p }) => !term || p.name.toLowerCase().includes(term));
+
+            els.admin.count.textContent = `${filtered.length} de ${PRODUCT_DATA.length}`;
+            els.admin.list.innerHTML = '';
+
+            if (!filtered.length) {
+                els.admin.list.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-xs text-gray-400">Sin coincidencias</td></tr>';
+                return;
+            }
+
+            els.admin.list.innerHTML = filtered.map(({ p, idx }) => {
+                const profit = p.sale - p.cost;
+                const profitColor = profit < 0 ? 'text-red-600' : 'text-blue-600';
+                const badge = p.isService
+                    ? '<span class="ml-1 text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">Rápido</span>'
+                    : '';
+                return `
+                    <tr data-idx="${idx}" class="hover:bg-gray-50">
+                        <td class="px-2 py-2 text-xs text-gray-400">${idx + 1}</td>
+                        <td class="px-2 py-2 text-xs font-medium text-gray-800 whitespace-nowrap">${escapeHtml(p.name)}${badge}</td>
+                        <td class="px-2 py-2 text-right">
+                            <input type="number" data-field="cost" min="0" value="${p.cost}" class="w-20 sm:w-24 p-1 border rounded text-xs text-right">
+                        </td>
+                        <td class="px-2 py-2 text-right">
+                            <input type="number" data-field="sale" min="0" value="${p.sale}" class="w-20 sm:w-24 p-1 border rounded text-xs text-right">
+                        </td>
+                        <td class="px-2 py-2 text-right text-xs font-bold whitespace-nowrap ${profitColor}" data-field="profit">${fmtMoney(profit)}</td>
+                        <td class="px-2 py-2 text-center whitespace-nowrap">
+                            <button type="button" data-action="save" class="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-[11px] font-bold mr-1" title="Guardar cambios">Guardar</button>
+                            <button type="button" data-action="delete" class="text-red-500 hover:text-red-700 text-sm px-1" title="Eliminar producto">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function lockAndCloseAdmin() {
+            adminUnlocked = false;
+            els.admin.modal.classList.remove('open');
+            els.admin.modal.classList.add('pointer-events-none', 'opacity-0');
+            els.admin.box.classList.remove('max-w-2xl');
+            els.admin.box.classList.add('max-w-sm');
+            els.admin.panelView.classList.add('hidden');
+            els.admin.panelView.classList.remove('flex');
+            els.admin.authView.classList.remove('hidden');
+            els.admin.passIn.value = '';
+            els.admin.authErr.classList.add('hidden');
+            els.admin.search.value = '';
+            els.admin.statusMsg.classList.add('hidden');
+        }
+
+        els.admin.btn.onclick = () => {
+            els.admin.modal.classList.remove('pointer-events-none', 'opacity-0');
+            els.admin.modal.classList.add('open');
+            els.admin.passIn.value = '';
+            els.admin.authErr.classList.add('hidden');
+            setTimeout(() => els.admin.passIn.focus(), 50);
+        };
+
+        els.admin.close.onclick = lockAndCloseAdmin;
+
+        els.admin.passForm.onsubmit = (e) => {
+            e.preventDefault();
+            if (els.admin.passIn.value.trim() === ADMIN_PIN) {
+                adminUnlocked = true;
+                els.admin.authErr.classList.add('hidden');
+                els.admin.passIn.value = '';
+                els.admin.authView.classList.add('hidden');
+                els.admin.box.classList.remove('max-w-sm');
+                els.admin.box.classList.add('max-w-2xl');
+                els.admin.panelView.classList.remove('hidden');
+                els.admin.panelView.classList.add('flex');
+                renderAdminProducts();
+            } else {
+                els.admin.authErr.classList.remove('hidden');
+                els.admin.passIn.value = '';
+                els.admin.passIn.focus();
+            }
+        };
+
+        els.admin.search.addEventListener('input', renderAdminProducts);
+
+        els.admin.addForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const name = els.admin.newName.value.trim();
+            const cost = parseInt(els.admin.newCost.value, 10);
+            const sale = parseInt(els.admin.newSale.value, 10);
+            const isService = els.admin.newType.value === 'service';
+
+            if (!name || isNaN(cost) || isNaN(sale) || cost < 0 || sale < 0) {
+                showMsg(els.admin.statusMsg, 'Verifica nombre, costo y precio de venta válidos.', 'text-red-600 font-bold');
+                return;
+            }
+            if (PRODUCT_DATA.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                showMsg(els.admin.statusMsg, `Ya existe un producto llamado "${name}".`, 'text-red-600 font-bold');
+                return;
+            }
+
+            const newItem = { name, cost, sale, isService, inExport: !isService };
+            const nextItems = [...cloneProducts(PRODUCT_DATA), newItem];
+            const ok = await saveCatalogToFirestore(nextItems);
+            if (ok) {
+                applyProductCatalog(nextItems);
+                logAction('Configuración - Nuevo', `${name} (Costo: ${fmtMoney(cost)}, Venta: ${fmtMoney(sale)})`);
+                els.admin.addForm.reset();
+                showMsg(els.admin.statusMsg, `✅ Agregado "${name}".`, 'text-green-600 font-bold');
+            }
+        };
+
+        async function saveAdminRow(tr) {
+            const idx = parseInt(tr.dataset.idx, 10);
+            const current = PRODUCT_DATA[idx];
+            if (!current) return;
+
+            const costIn = tr.querySelector('input[data-field="cost"]');
+            const saleIn = tr.querySelector('input[data-field="sale"]');
+            const newCost = parseInt(costIn.value, 10);
+            const newSale = parseInt(saleIn.value, 10);
+
+            if (isNaN(newCost) || isNaN(newSale) || newCost < 0 || newSale < 0) {
+                showMsg(els.admin.statusMsg, 'Costo y venta deben ser números válidos (0 o más).', 'text-red-600 font-bold');
+                return;
+            }
+
+            const nextItems = cloneProducts(PRODUCT_DATA);
+            nextItems[idx] = { ...nextItems[idx], cost: newCost, sale: newSale };
+
+            const ok = await saveCatalogToFirestore(nextItems);
+            if (ok) {
+                applyProductCatalog(nextItems);
+                logAction('Configuración - Precio', `${current.name}: Costo ${fmtMoney(current.cost)} → ${fmtMoney(newCost)}, Venta ${fmtMoney(current.sale)} → ${fmtMoney(newSale)}`);
+                showMsg(els.admin.statusMsg, `✅ Actualizado "${current.name}".`, 'text-green-600 font-bold');
+            }
+        }
+
+        els.admin.list.addEventListener('input', (e) => {
+            if (e.target.matches('input[data-field="cost"], input[data-field="sale"]')) {
+                const tr = e.target.closest('tr');
+                const cost = parseInt(tr.querySelector('input[data-field="cost"]').value, 10) || 0;
+                const sale = parseInt(tr.querySelector('input[data-field="sale"]').value, 10) || 0;
+                const profit = sale - cost;
+                const profitEl = tr.querySelector('[data-field="profit"]');
+                profitEl.textContent = fmtMoney(profit);
+                profitEl.className = `px-2 py-2 text-right text-xs font-bold whitespace-nowrap ${profit < 0 ? 'text-red-600' : 'text-blue-600'}`;
+            }
+        });
+
+        els.admin.list.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.matches('input[data-field="cost"], input[data-field="sale"]')) {
+                e.preventDefault();
+                saveAdminRow(e.target.closest('tr'));
+            }
+        });
+
+        els.admin.list.addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const tr = btn.closest('tr');
+            const idx = parseInt(tr.dataset.idx, 10);
+            const current = PRODUCT_DATA[idx];
+            if (!current) return;
+
+            if (btn.dataset.action === 'save') {
+                await saveAdminRow(tr);
+            } else if (btn.dataset.action === 'delete') {
+                if (!confirm(`¿Eliminar "${current.name}" del catálogo de productos?\n\n(Los registros ya abiertos o cerrados no se borrarán.)`)) return;
+                const nextItems = cloneProducts(PRODUCT_DATA).filter((_, i) => i !== idx);
+                const ok = await saveCatalogToFirestore(nextItems);
+                if (ok) {
+                    applyProductCatalog(nextItems);
+                    logAction('Configuración - Eliminar', `${current.name}`);
+                    showMsg(els.admin.statusMsg, `🗑️ Eliminado "${current.name}".`, 'text-orange-600 font-bold');
+                }
+            }
+        });
 
         els.debt.btn.onclick = () => { els.debt.modal.classList.remove('pointer-events-none', 'opacity-0'); els.debt.modal.classList.add('open'); }; els.debt.close.onclick = () => { els.debt.modal.classList.remove('open'); els.debt.modal.classList.add('pointer-events-none', 'opacity-0'); };
         els.debt.form.onsubmit = async (e) => { e.preventDefault(); const n = els.debt.name.value.trim(), a = parseInt(els.debt.amt.value); if(!n || a<=0) return; await addDoc(collection(db, COL_DEBTORS), { name: n, amount: a, date: new Date() }); logAction('Nuevo Fiado', `${n}: ${fmtMoney(a)}`); els.debt.name.value=''; els.debt.amt.value=''; };
